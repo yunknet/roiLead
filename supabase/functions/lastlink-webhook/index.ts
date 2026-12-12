@@ -385,19 +385,24 @@ serve(async (req: Request) => {
 
         // Atualiza status no Profile para garantir acesso imediato
         if (userId) {
-          const { error: profileErr } = await supabase.from('profiles').update({
-            payment_status: 'PAID'
-          }).eq('id', userId)
+          const nameParts = fullName.trim().split(/\s+/);
+          const profileLastName = nameParts.slice(1).join(' ');
+          const { data: updatedProfile, error: profileErr } = await supabase
+            .from('profiles')
+            .update({ payment_status: 'PAID' })
+            .eq('id', userId)
+            .select('id');
 
-          if (profileErr) {
+          if (profileErr || !updatedProfile || updatedProfile.length === 0) {
             await supabase.from('profiles').upsert({
               id: userId,
               email: email,
-              full_name: fullName,
+              first_name: firstName,
+              last_name: profileLastName,
               phone_number: phone,
               payment_status: 'PAID',
               access_status: 'NEW'
-            }, { onConflict: 'id' })
+            }, { onConflict: 'id' });
           }
         }
       }
@@ -422,31 +427,31 @@ serve(async (req: Request) => {
           // 1. E-mail de Boas-vindas (Novo Usuário) com senha provisória
           if (email && resendApiKey) {
             const emailSubject = "Seu acesso ao roiLead chegou! 🚀";
-            const emailHtml = `Olá, ${firstName}!<br><br>Seja bem-vindo ao roiLead.<br><br>Vi que seu pagamento do plano <b>${planName}</b> foi confirmado! ✅<br><br>Para que você não perca tempo e já comece a minerar seus leads, você já pode acessar a plataforma agora mesmo com os dados abaixo:<br><br>👉 Link de Acesso: <a href="https://roilead.com.br/login">https://roilead.com.br/login</a><br><br>E-mail: <b>${email}</b><br><br>Senha provisória: <b>${defaultPassword}</b><br><br>(Recomendamos que você altere sua SENHA no menu Configurações após o primeiro login por segurança).<br><br>Equipe roiLead.`;
+            const emailHtml = `Olá, ${firstName}!<br><br>Seja bem-vindo ao roiLead.<br><br>Vi que seu pagamento do plano <b>${planName}</b> foi confirmado! ✅<br><br>Para que você não perca tempo e já comece a minerar seus leads, você já pode acessar a plataforma agora mesmo com os dados abaixo:<br><br>👉 Link de Acesso: <a href="https://roilead.com.br/login">https://roilead.com.br/login</a><br><br>E-mail: <b>${email}</b><br><br>Senha provisória: <b>${defaultPassword}</b><br><br>(Recomendamos que você altere sua SENHA no menu Configurações após o primeiro login por segurança).<br><br>⏳ <b>Importante:</b> O uso do Agente de IA no WhatsApp para solicitar leads é liberado automaticamente <b>7 dias após a compra</b>. Enquanto isso, você já pode usar toda a plataforma web normalmente!<br><br>Equipe roiLead.`;
             await sendEmail(resendApiKey, senderEmail, email, emailSubject, emailHtml);
           }
 
           // 2. WhatsApp de Login (Novo Usuário) com senha provisória
           if (phone && evoUrl && evoInstance && evoKey) {
-            const msgLogin = `Olá, ${firstName}! Tudo bem? 🤖\n\nSou o assistente virtual do *roiLead*.\n\nVi que seu pagamento do plano *${planName}* foi confirmado! ✅\n\nPara facilitar, já criei sua conta temporária! Acesse: https://roilead.com.br/login\n\nUtilize seu E-mail: *${email}*\nSua Senha padrão: *${defaultPassword}*\n\nPor segurança, peço que após entrar, vá no Menu Configurações e altere sua senha. ⚠️`
+            const msgLogin = `Olá, ${firstName}! Tudo bem? 🤖\n\nSou o assistente virtual do *roiLead*.\n\nVi que seu pagamento do plano *${planName}* foi confirmado! ✅\n\nPara facilitar, já criei sua conta temporária! Acesse: https://roilead.com.br/login\n\nUtilize seu E-mail: *${email}*\nSua Senha padrão: *${defaultPassword}*\n\n⏳ *Aviso importante:* A solicitação de leads pelo *WhatsApp* (Agente de IA) é liberada automaticamente em *7 dias após a compra*. Enquanto isso, seu acesso completo na plataforma web já está funcionando!\n\nPor segurança, peço que após entrar, vá no Menu Configurações e altere sua senha. ⚠️`
             await sendWhatsapp(evoUrl, evoKey, evoInstance, phone, msgLogin)
           }
 
           // 3. Dicas de uso no WhatsApp (4 segundos depois)
           await new Promise(resolve => setTimeout(resolve, 4000));
           if (phone && evoUrl && evoInstance && evoKey) {
-            const msgInstrucoes = `📋 *DICAS DE USO - roiLead*\n\nCom a plataforma você pode minerar empresas com precisão:\n📍 Local: Estado, Cidade, DDD\n🏢 Perfil: Capital Social, Data de Abertura\n⚖️ Tipo: Incluir/Excluir MEI, Simples Nacional\n📞 Contato: Apenas com Celular/WhatsApp e E-mail\n\n💡 *Acesse seu painel agora:* https://roilead.com.br/dashboard\n\nBoas prospecções e muito sucesso! 🚀`
+            const msgInstrucoes = `📋 *DICAS DE USO - roiLead*\n\nCom a plataforma você pode minerar empresas com precisão:\n📍 Local: Estado, Cidade, DDD\n🏢 Perfil: Capital Social, Data de Abertura\n⚖️ Tipo: Incluir/Excluir MEI, Simples Nacional\n📞 Contato: Apenas com Celular/WhatsApp e E-mail\n\n⏳ Lembrando que a busca de leads diretamente pelo WhatsApp é liberada em *7 dias após a compra*.\n\n💡 *Acesse seu painel agora:* https://roilead.com.br/dashboard\n\nBoas prospecções e muito sucesso! 🚀`
             await sendWhatsapp(evoUrl, evoKey, evoInstance, phone, msgInstrucoes)
           }
         } else {
           // E-mail e WhatsApp para usuário com conta já cadastrada (mostrando link, e-mail exato e instrução de senha)
           if (email && resendApiKey) {
             const emailSubject = "Seu acesso ao roiLead está liberado! 🚀";
-            const emailHtml = `Olá, ${firstName}!<br><br>Seu pagamento do plano <b>${planName}</b> foi confirmado com sucesso e seu acesso ao <b>roiLead</b> já está liberado! ✅<br><br>Para entrar na plataforma agora mesmo, utilize os dados abaixo:<br><br>👉 Link de Acesso: <a href="https://roilead.com.br/login">https://roilead.com.br/login</a><br><br>E-mail cadastrado: <b>${email}</b><br><br>Senha: <b>a mesma que você cadastrou no site</b> (caso não lembre, clique em <i>"Esqueci minha senha"</i> na tela de login para redefinir em segundos).<br><br>Equipe roiLead.`;
+            const emailHtml = `Olá, ${firstName}!<br><br>Seu pagamento do plano <b>${planName}</b> foi confirmado com sucesso e seu acesso ao <b>roiLead</b> já está liberado! ✅<br><br>Para entrar na plataforma agora mesmo, utilize os dados abaixo:<br><br>👉 Link de Acesso: <a href="https://roilead.com.br/login">https://roilead.com.br/login</a><br><br>E-mail cadastrado: <b>${email}</b><br><br>Senha: <b>a mesma que você cadastrou no site</b> (caso não lembre, clique em <i>"Esqueci minha senha"</i> na tela de login para redefinir em segundos).<br><br>⏳ <b>Importante:</b> O uso do Agente de IA no WhatsApp para solicitar leads é liberado automaticamente <b>7 dias após a compra</b>. Enquanto isso, você já pode usar toda a plataforma web normalmente!<br><br>Equipe roiLead.`;
             await sendEmail(resendApiKey, senderEmail, email, emailSubject, emailHtml);
           }
           if (phone && evoUrl && evoInstance && evoKey) {
-            const msgVeterano = `Olá, ${firstName}! Tudo bem? 🚀\n\nVi que seu pagamento do plano *${planName}* do *roiLead* foi confirmado! ✅\n\nSeu acesso já está liberado:\n👉 Link de Acesso: https://roilead.com.br/login\n📧 E-mail: *${email}*\n🔑 Senha: a mesma que você cadastrou no site (se não lembrar, basta clicar em "Esqueci minha senha" no login).\n\nQualquer dúvida, estamos por aqui!`
+            const msgVeterano = `Olá, ${firstName}! Tudo bem? 🚀\n\nVi que seu pagamento do plano *${planName}* do *roiLead* foi confirmado! ✅\n\nSeu acesso já está liberado:\n👉 Link de Acesso: https://roilead.com.br/login\n📧 E-mail: *${email}*\n🔑 Senha: a mesma que você cadastrou no site (se não lembrar, basta clicar em "Esqueci minha senha" no login).\n\n⏳ *Aviso importante:* A solicitação de leads pelo *WhatsApp* (Agente de IA) é liberada automaticamente em *7 dias após a compra*. Enquanto isso, a plataforma web já está 100% liberada para você!\n\nQualquer dúvida, estamos por aqui!`
             await sendWhatsapp(evoUrl, evoKey, evoInstance, phone, msgVeterano)
           }
         }

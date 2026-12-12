@@ -128,6 +128,8 @@ serve(async (req: Request) => {
       'purchase_order_confirmed',
       'purchaseorderconfirmed',
       'purchase_order',
+      'recurrent_payment',
+      'recurrentpayment',
       'order_confirmed',
       'orderconfirmed',
       'invoice.payment_succeeded',
@@ -458,6 +460,8 @@ serve(async (req: Request) => {
       'paymentchargeback',
       'purchase_order_canceled',
       'purchaseordercanceled',
+      'subscription_canceled',
+      'subscription_expired',
       'invoice.refunded',
       'subscription.canceled',
       'canceledsubscription',
@@ -498,7 +502,7 @@ serve(async (req: Request) => {
       console.log(`🚫 Gerenciando encerramento de acesso roiLead para: ${maskEmail(email)} (Motivo: ${eventType})`)
 
       if (email) {
-        const isExpiration = eventType.includes('deactivated') || eventType.includes('desactivated') || eventType.includes('expirada');
+        const isExpiration = eventType.includes('deactivated') || eventType.includes('desactivated') || eventType.includes('expirada') || eventType.includes('expired');
         const subStatus = isExpiration ? 'expired' : 'canceled';
         const payStatus = eventType.includes('refund') || eventType.includes('reembolso') ? 'refunded' : (isExpiration ? 'expired' : 'canceled');
 
@@ -509,7 +513,7 @@ serve(async (req: Request) => {
             payment_status: payStatus,
             updated_at: new Date().toISOString()
           })
-          .eq("email", email)
+          .ilike("email", email)
 
         if (error) console.error("❌ Erro ao atualizar banco (Encerramento):", error)
         else console.log(`✅ Banco atualizado: Status ${subStatus.toUpperCase()}`)
@@ -517,7 +521,7 @@ serve(async (req: Request) => {
         await supabase.from('profiles').update({
           payment_status: 'NONE',
           access_status: 'NEW'
-        }).eq('email', email)
+        }).ilike('email', email)
       }
 
       const cancelProducts = (Array.isArray(eventData.Products) ? eventData.Products : []).concat(Array.isArray(eventData.products) ? eventData.products : []);
@@ -586,9 +590,9 @@ async function sendWhatsapp(url: string, key: string, instance: string, phone: s
     })
 
     if (!response.ok) {
-      console.error(`❌ Erro Evolution:`, await response.text())
+      console.error(`❌ Erro Evolution (instância=${safeInstanceName}, status=${response.status}):`, await response.text())
     } else {
-      console.log("✅ WhatsApp enviado com sucesso.")
+      console.log(`✅ WhatsApp enviado com sucesso via instância "${safeInstanceName}".`)
     }
   } catch (e) { console.error("❌ Falha na conexão Evolution:", e) }
 }

@@ -70,7 +70,7 @@ const Footer = () => {
               </li>
               <li>
                 <a
-                  href="https://wa.me/5511922967021"
+                  href="https://wa.me/553898957907"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors text-xs"

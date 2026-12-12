@@ -982,7 +982,7 @@ export function CupulaBoard() {
 
     const handleAccessRequest = () => {
         const message = encodeURIComponent("Olá! Gostaria de saber mais e solicitar acesso à Cúpula de Leads de Consórcio.");
-        window.open(`https://wa.me/5511922967021?text=${message}`, '_blank');
+        window.open(`https://wa.me/553898957907?text=${message}`, '_blank');
     };
 
     const handleSelectNiche = async (niche: Niche) => {

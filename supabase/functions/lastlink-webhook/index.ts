@@ -287,8 +287,8 @@ serve(async (req: Request) => {
         if (userProfile && userProfile.id) {
           userId = userProfile.id
         } else {
-          // Fallback: tenta achar no Auth Admin se não tiver perfil
-          const { data: authUsers } = await supabase.auth.admin.listUsers()
+          // Fallback: tenta achar no Auth Admin se não tiver perfil (paginação ampla para não parar em 50)
+          const { data: authUsers } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 })
           const existing = authUsers?.users?.find(u => u.email?.toLowerCase() === email.toLowerCase())
 
           if (existing) {
@@ -307,7 +307,7 @@ serve(async (req: Request) => {
             if (authErr) {
               console.error("❌ Erro ao criar auth.user:", authErr)
               // Resolve falha de concorrência
-              const { data: authRetry } = await supabase.auth.admin.listUsers()
+              const { data: authRetry } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 })
               const existingRetry = authRetry?.users?.find(u => u.email?.toLowerCase() === email.toLowerCase())
               if (existingRetry) {
                 userId = existingRetry.id
@@ -409,9 +409,12 @@ serve(async (req: Request) => {
         console.log("⏭️ Pagamento já processado anteriormente. Pulando envios de boas-vindas.");
       } else if (isPlaybook) {
         console.log(`🎁 [PLAYBOOK TRIAL] Usuário ${maskEmail(email)} ativado com 7 dias de trial. Apenas e-mail (sem WhatsApp).`);
-        if (isNewUser && email && resendApiKey) {
+        if (email && resendApiKey) {
           const emailSubject = "Seu bônus de 7 dias no roiLead chegou! 🚀";
-          const emailHtml = `Olá, ${firstName}!<br><br>Parabéns pela sua compra do <b>Playbook</b>! 🎉<br><br>Seu bônus de <b>7 dias grátis</b> de acesso completo ao <b>roiLead</b> (Gerador de Leads B2B) já foi liberado com sucesso.<br><br>Para começar a minerar seus leads agora mesmo, utilize os dados abaixo:<br><br>👉 Link de Acesso: <a href="https://roilead.com.br/login">https://roilead.com.br/login</a><br><br>E-mail: <b>${email}</b><br><br>Senha provisória: <b>${defaultPassword}</b><br><br>(Recomendamos alterar sua senha no menu Configurações após o primeiro acesso por segurança).<br><br>Bons estudos e excelentes prospecções!<br>Equipe roiLead.`;
+          const passwordInfo = isNewUser
+            ? `Senha provisória: <b>${defaultPassword}</b><br><br>(Recomendamos alterar sua senha no menu Configurações após o primeiro acesso por segurança).`
+            : `Senha: <b>a mesma que você já cadastrou no site</b> (se não lembrar, clique em "Esqueci minha senha" na tela de login).`;
+          const emailHtml = `Olá, ${firstName}!<br><br>Parabéns pela sua compra do <b>Playbook</b>! 🎉<br><br>Seu bônus de <b>7 dias grátis</b> de acesso completo ao <b>roiLead</b> (Gerador de Leads B2B) já foi liberado com sucesso.<br><br>Para começar a minerar seus leads agora mesmo, utilize os dados abaixo:<br><br>👉 Link de Acesso: <a href="https://roilead.com.br/login">https://roilead.com.br/login</a><br><br>E-mail: <b>${email}</b><br><br>${passwordInfo}<br><br>Bons estudos e excelentes prospecções!<br>Equipe roiLead.`;
           await sendEmail(resendApiKey, senderEmail, email, emailSubject, emailHtml);
         }
       } else {
@@ -436,14 +439,14 @@ serve(async (req: Request) => {
             await sendWhatsapp(evoUrl, evoKey, evoInstance, phone, msgInstrucoes)
           }
         } else {
-          // E-mail e WhatsApp para veterano (Acesso liberado ou renovado)
+          // E-mail e WhatsApp para usuário com conta já cadastrada (mostrando link, e-mail exato e instrução de senha)
           if (email && resendApiKey) {
-            const emailSubject = "Pagamento Confirmado - roiLead! ✅";
-            const emailHtml = `Olá, ${firstName}!<br><br>Seja bem-vindo de volta ao roiLead! 🚀<br><br>Seu pagamento do plano <b>${planName}</b> foi confirmado com sucesso e seu acesso já está liberado.<br><br>Você já pode acessar a plataforma com seu e-mail e senha habituais.<br><br>👉 <a href="https://roilead.com.br/login">Clique aqui para entrar</a>`;
+            const emailSubject = "Seu acesso ao roiLead está liberado! 🚀";
+            const emailHtml = `Olá, ${firstName}!<br><br>Seu pagamento do plano <b>${planName}</b> foi confirmado com sucesso e seu acesso ao <b>roiLead</b> já está liberado! ✅<br><br>Para entrar na plataforma agora mesmo, utilize os dados abaixo:<br><br>👉 Link de Acesso: <a href="https://roilead.com.br/login">https://roilead.com.br/login</a><br><br>E-mail cadastrado: <b>${email}</b><br><br>Senha: <b>a mesma que você cadastrou no site</b> (caso não lembre, clique em <i>"Esqueci minha senha"</i> na tela de login para redefinir em segundos).<br><br>Equipe roiLead.`;
             await sendEmail(resendApiKey, senderEmail, email, emailSubject, emailHtml);
           }
           if (phone && evoUrl && evoInstance && evoKey) {
-            const msgVeterano = `Olá, ${firstName}! Seja bem-vindo de volta ao *roiLead*! 🚀\n\nVi que seu pagamento do plano *${planName}* foi confirmado! ✅\n\nJá liberei seu acesso e estou pronto para te ajudar a encontrar os melhores leads. Você já pode acessar com seu e-mail e senha em: https://roilead.com.br/login`
+            const msgVeterano = `Olá, ${firstName}! Tudo bem? 🚀\n\nVi que seu pagamento do plano *${planName}* do *roiLead* foi confirmado! ✅\n\nSeu acesso já está liberado:\n👉 Link de Acesso: https://roilead.com.br/login\n📧 E-mail: *${email}*\n🔑 Senha: a mesma que você cadastrou no site (se não lembrar, basta clicar em "Esqueci minha senha" no login).\n\nQualquer dúvida, estamos por aqui!`
             await sendWhatsapp(evoUrl, evoKey, evoInstance, phone, msgVeterano)
           }
         }

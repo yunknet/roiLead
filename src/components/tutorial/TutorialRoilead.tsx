@@ -26,7 +26,7 @@ export const PASSOS_TUTORIAL: PassoTutorial[] = [
   {
     id: 'boas-vindas', area: 'centro', titulo: 'Bem-vindo ao roiLead! 👋',
     texto: [
-      'O roiLead encontra empresas com CNPJ ativo para você prospectar, organiza seus contatos num funil de vendas e ainda traz uma calculadora gratuita da Reforma Tributária.',
+      'O roiLead encontra empresas com CNPJ ativo para você prospectar e organiza seus contatos num funil de vendas.',
       'Em menos de um minuto vamos mostrar onde fica cada coisa. Você pode pular quando quiser.',
     ],
   },
@@ -43,13 +43,6 @@ export const PASSOS_TUTORIAL: PassoTutorial[] = [
     texto: [
       'Na busca, o botão de enviar ao CRM coloca a empresa na coluna "Novos".',
       'Arraste os cartões entre as etapas (Contatados, Em Negociação, Fechados, Perdidos), renomeie ou crie etapas, e clique para chamar o contato direto no WhatsApp.',
-    ],
-  },
-  {
-    id: 'calculadora', alvo: 'menu-calculadora', area: 'menu', titulo: 'Calculadora Tributária (grátis)',
-    texto: [
-      'Simule CBS, IBS e Imposto Seletivo da Reforma Tributária com os motores oficiais e abertos da Receita Federal, para empresas do Lucro Real/Presumido e do Simples Nacional.',
-      'Consulte NCM, NBS, classificações tributárias e alíquotas, e gere o XML do documento fiscal. É gratuita para todos, mesmo sem assinatura.',
     ],
   },
   {
@@ -79,7 +72,7 @@ export const PASSOS_TUTORIAL: PassoTutorial[] = [
     id: 'ajuda', alvo: 'cabecalho-ajuda', area: 'cabecalho', titulo: 'Precisa rever? É aqui',
     texto: [
       'Este botão abre este tutorial de novo a qualquer momento.',
-      'Pronto! Comece pela Busca de leads ou experimente a Calculadora Tributária. Bons negócios! 🚀',
+      'Pronto! Comece pela Busca de leads. Bons negócios! 🚀',
     ],
   },
 ];

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, Bot, Briefcase, Building2, Calculator, CheckCircle2, Download, Filter, Kanban, Lock, MapPin,
-  MessageCircle, Phone, Search, ShieldCheck, Sparkles, Target, Users,
+  ArrowRight, Bot, Briefcase, Building2, CheckCircle2, Download, Filter, Kanban, Lock, MapPin,
+  MessageCircle, Phone, Search, ShieldCheck, Target, Users,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -44,29 +44,11 @@ const RECURSOS = [
 interface Props {
   /** Título da área que está trancada (ex.: "Busca de leads"). */
   area?: string;
-  /** Versão curta, para colocar no fim de outras páginas (ex.: na calculadora). */
-  compacto?: boolean;
 }
 
-export function ApresentacaoRoilead({ area = 'Busca de leads', compacto = false }: Props) {
+export function ApresentacaoRoilead({ area = 'Busca de leads' }: Props) {
   const navigate = useNavigate();
   const verPlanos = () => navigate('/dashboard/subscription');
-
-  if (compacto) {
-    return (
-      <div className="rounded-xl border-2 border-primary/30 bg-gradient-to-br from-primary/10 to-transparent p-5 sm:p-6 flex flex-col md:flex-row md:items-center gap-5">
-        <div className="w-12 h-12 rounded-full bg-primary/15 flex items-center justify-center flex-shrink-0"><Sparkles className="w-6 h-6 text-primary" /></div>
-        <div className="flex-1">
-          <p className="font-semibold text-foreground">Além da calculadora, o roiLead encontra clientes para a sua empresa</p>
-          <p className="text-sm text-muted-foreground mt-1">Escolha o nicho e a região e receba empresas ativas com telefone, WhatsApp e e-mail para prospectar, com CRM e exportação para planilha.</p>
-        </div>
-        <div className="flex flex-col sm:flex-row gap-2">
-          <Button variant="outline" onClick={() => navigate('/dashboard')}>Como funciona</Button>
-          <Button onClick={verPlanos} className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold">Ver planos<ArrowRight className="w-4 h-4 ml-1" /></Button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
@@ -83,7 +65,6 @@ export function ApresentacaoRoilead({ area = 'Busca de leads', compacto = false 
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6">
           <Button size="lg" onClick={verPlanos} className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold">Quero minerar leads<ArrowRight className="w-4 h-4 ml-2" /></Button>
-          <Button size="lg" variant="outline" onClick={() => navigate('/dashboard/calculadora-tributaria')}><Calculator className="w-4 h-4 mr-2" />Usar a calculadora grátis</Button>
         </div>
         <p className="text-xs text-muted-foreground mt-4">Receba 30 leads empresariais qualificados em 7 dias ou seu dinheiro de volta · 7 dias de garantia</p>
       </div>

@@ -9,7 +9,6 @@ import {
   MessageCircle,
   Loader2,
   Kanban,
-  Calculator,
   HelpCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -29,7 +28,6 @@ const CupulaIcon = () => (
 const menuItems = [
   { icon: MessageCircle, label: 'roiLead', path: '/dashboard', tour: 'menu-busca' },
   { icon: Kanban, label: 'CRM', path: '/dashboard/crm', tour: 'menu-crm' },
-  { icon: Calculator, label: 'Calculadora Tributária', path: '/dashboard/calculadora-tributaria', isFree: true, tour: 'menu-calculadora' },
   { icon: CupulaIcon, label: 'Cúpula de Leads (em breve)', path: '/dashboard/cupula_leads', isNew: true, disabled: true, tour: 'menu-cupula' },
   { icon: CreditCard, label: 'Assinatura', path: '/dashboard/subscription', tour: 'menu-assinatura' },
   { icon: Settings, label: 'Configurações', path: '/dashboard/settings', tour: 'menu-configuracoes' },
